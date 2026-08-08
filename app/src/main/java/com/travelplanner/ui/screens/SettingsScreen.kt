@@ -136,8 +136,8 @@ fun SettingsScreen(
                     username = it
                     showSavedMessage = false
                 },
-                label = { Text("API Username (Optional / Classic Auth)") },
-                placeholder = { Text("e.g. rtt-api-user") },
+                label = { Text("API Username (Optional)") },
+                placeholder = { Text("Leave BLANK for JWT Bearer tokens") },
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(bottom = 12.dp)
@@ -162,8 +162,23 @@ fun SettingsScreen(
                 },
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(bottom = 16.dp)
+                    .padding(bottom = 8.dp)
             )
+
+            Card(
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(bottom = 16.dp)
+            ) {
+                Text(
+                    text = "Tip: If you are using a next-generation token (starting with 'eyJ...'), leave the Username field blank to authenticate via Bearer token.",
+                    color = MaterialTheme.colorScheme.onSecondaryContainer,
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.Medium,
+                    modifier = Modifier.padding(12.dp)
+                )
+            }
 
             if (showSavedMessage) {
                 Card(

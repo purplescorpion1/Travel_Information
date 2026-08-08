@@ -20,7 +20,9 @@ abstract class AppDatabase : RoomDatabase() {
                     context.applicationContext,
                     AppDatabase::class.java,
                     "travel_planner_database"
-                ).build()
+                )
+                .fallbackToDestructiveMigration() // Prevent force closes on schema discrepancy
+                .build()
                 INSTANCE = instance
                 instance
             }

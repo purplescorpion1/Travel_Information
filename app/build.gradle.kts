@@ -31,9 +31,20 @@ android {
             )
         }
     }
+
+    // Dynamically align Java compilation with the available JDK version
+    val currentJavaVersion = if (JavaVersion.current() >= JavaVersion.VERSION_24) {
+        JavaVersion.VERSION_24
+    } else {
+        JavaVersion.VERSION_21
+    }
+
     compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_21
-        targetCompatibility = JavaVersion.VERSION_21
+        sourceCompatibility = currentJavaVersion
+        targetCompatibility = currentJavaVersion
+    }
+    kotlinOptions {
+        jvmTarget = currentJavaVersion.toString()
     }
     buildFeatures {
         compose = true

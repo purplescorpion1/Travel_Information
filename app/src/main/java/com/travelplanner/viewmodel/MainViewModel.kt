@@ -57,16 +57,6 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    fun isFavoriteFlow(crs: String): StateFlow<Boolean> {
-        val flow = MutableStateFlow(false)
-        viewModelScope.launch {
-            favoriteStationDao.isFavoriteFlow(crs).collect {
-                flow.value = it
-            }
-        }
-        return flow
-    }
-
     fun setCustomDate(date: LocalDate) {
         selectedDate.value = date
         isCustomSearchActive.value = true

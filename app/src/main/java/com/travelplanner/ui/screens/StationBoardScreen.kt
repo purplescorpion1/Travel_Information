@@ -39,7 +39,8 @@ fun StationBoardScreen(
     val groupedArrivals by boardViewModel.groupedArrivals.collectAsState()
     val groupedDepartures by boardViewModel.groupedDepartures.collectAsState()
 
-    val isFavorited by mainViewModel.isFavoriteFlow(crs).collectAsState()
+    val favorites by mainViewModel.favorites.collectAsState()
+    val isFavorited = remember(favorites, crs) { favorites.any { it.crs == crs } }
 
     var selectedTab by remember { mutableStateOf(0) } // 0 = Departures, 1 = Arrivals
 
