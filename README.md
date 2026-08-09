@@ -21,5 +21,10 @@ Service Details will also show transport mode eg Train or replacement bus and op
 You can add station to favourites 
 </p>
 
+### Screenshots
+<img src="/Examples/Travel1.jpg" alt="drawing" width="200"/> <br>
+<img src="/Examples/Travel2.jpg" alt="drawing" width="200"/> <br>
+<img src="/Examples/Travel3.jpg" alt="drawing" width="200"/> <br>
+
 ### Provided by
 Train information data provided by https://www.realtimetrains.co.uk/
