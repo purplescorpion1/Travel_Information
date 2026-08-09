@@ -28,7 +28,8 @@ class ServiceDetailViewModel(application: Application) : AndroidViewModel(applic
             _error.value = null
             _serviceDetail.value = null
             try {
-                val response = api.getServiceDetails(uniqueIdentity = uniqueIdentity, detailed = true)
+                val cleanIdentity = uniqueIdentity.removePrefix("gb-nr:")
+                val response = api.getServiceDetails(uniqueIdentity = cleanIdentity, detailed = true)
                 _serviceDetail.value = response.service
             } catch (e: Exception) {
                 e.printStackTrace()
