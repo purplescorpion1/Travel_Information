@@ -12,8 +12,9 @@
         android:theme="@android:style/Theme.NoTitleBar">
         <activity
             android:name="com.travelplanner.MainActivity"
+            android:icon="@mipmap/ic_launcher"
+            android:roundIcon="@mipmap/ic_launcher_round"
             android:exported="true"
-            android:label="Travel Planner"
             android:theme="@android:style/Theme.NoTitleBar">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
