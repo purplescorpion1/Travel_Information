@@ -21,7 +21,7 @@ class StationBoardViewModel(application: Application) : AndroidViewModel(applica
     private val _error = MutableStateFlow<String?>(null)
     val error: StateFlow<String?> = _error
 
-    // Grouped departures/arrivals by platform. Map of: Platform -> Next 3 Trains
+    // Grouped departures/arrivals by platform. Map of: Platform -> Next 5 Trains
     private val _groupedArrivals = MutableStateFlow<Map<String, List<LocationLineUpObject>>>(emptyMap())
     val groupedArrivals: StateFlow<Map<String, List<LocationLineUpObject>>> = _groupedArrivals
 
@@ -73,14 +73,14 @@ class StationBoardViewModel(application: Application) : AndroidViewModel(applica
             list.add(service)
         }
 
-        // For each platform, sort services by advertised time and take the next 3
+        // For each platform, sort services by advertised time and take the next 5
         return platformMap.mapValues { (_, list) ->
             list.sortedBy { service ->
                 val timeStr = service.temporalData?.arrival?.scheduleAdvertised
                     ?: service.temporalData?.departure?.scheduleAdvertised
                     ?: ""
                 timeStr
-            }.take(3)
+            }.take(5)
         }.toSortedMap()
     }
 }
