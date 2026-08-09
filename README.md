@@ -22,9 +22,7 @@ You can add station to favourites
 </p>
 
 ### Screenshots
-<img src="/Examples/Travel1.jpg" alt="drawing" width="200"/> 
-<img src="/Examples/Travel2.jpg" alt="drawing" width="200"/> 
-<img src="/Examples/Travel3.jpg" alt="drawing" width="200"/> 
+<img src="/Examples/Travel1.png" alt="drawing" width="200"/> <img src="/Examples/Travel2.png" alt="drawing" width="200"/> <img src="/Examples/Travel3.png" alt="drawing" width="200"/> 
 
 ### Provided by
 Train information data provided by https://www.realtimetrains.co.uk/
