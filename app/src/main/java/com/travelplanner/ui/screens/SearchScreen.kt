@@ -21,8 +21,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.travelplanner.R
 import com.travelplanner.viewmodel.MainViewModel
+import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalTime
+import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -141,9 +143,7 @@ fun SearchScreen(
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .clickable {
-                                        viewModel.onSearchQueryChanged(station.name)
-                                        val dateTimeStr = if (isCustomSearchActive) viewModel.getFormattedDateTimeString() else null
-                                        onNavigateToStationBoard(station.crs, station.name, dateTimeStr)
+                                        viewModel.selectStation(station)
                                     }
                                     .padding(horizontal = 16.dp, vertical = 12.dp),
                                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -364,46 +364,26 @@ fun SearchScreen(
         }
     }
 
-    // Custom inline Date Dialog
+    // Standard Material 3 Date Picker Dialog
     if (showDatePicker) {
-        var tempDay by remember { mutableStateOf(selectedDate.dayOfMonth) }
-        var tempMonth by remember { mutableStateOf(selectedDate.monthValue) }
-        var tempYear by remember { mutableStateOf(selectedDate.year) }
+        val initialMillis = selectedDate.atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli()
+        val datePickerState = rememberDatePickerState(initialSelectedDateMillis = initialMillis)
 
-        AlertDialog(
+        DatePickerDialog(
             onDismissRequest = { showDatePicker = false },
-            title = { Text("Select Search Date") },
-            text = {
-                Column {
-                    Text("Day: $tempDay / Month: $tempMonth / Year: $tempYear")
-                    Spacer(Modifier.height(12.dp))
-                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                        Column {
-                            Button(onClick = { if (tempDay < 31) tempDay++ }) { Text("+ Day") }
-                            Button(onClick = { if (tempDay > 1) tempDay-- }) { Text("- Day") }
-                        }
-                        Column {
-                            Button(onClick = { if (tempMonth < 12) tempMonth++ }) { Text("+ Month") }
-                            Button(onClick = { if (tempMonth > 1) tempMonth-- }) { Text("- Month") }
-                        }
-                        Column {
-                            Button(onClick = { tempYear++ }) { Text("+ Year") }
-                            Button(onClick = { tempYear-- }) { Text("- Year") }
-                        }
-                    }
-                }
-            },
             confirmButton = {
-                Button(onClick = {
-                    try {
-                        viewModel.setCustomDate(LocalDate.of(tempYear, tempMonth, tempDay))
-                    } catch (e: Exception) {
-                        // Fallback to today on invalid dates (e.g. Feb 31)
-                        viewModel.setCustomDate(LocalDate.now())
+                TextButton(
+                    onClick = {
+                        datePickerState.selectedDateMillis?.let { millis ->
+                            val localDate = Instant.ofEpochMilli(millis)
+                                .atZone(ZoneOffset.UTC)
+                                .toLocalDate()
+                            viewModel.setCustomDate(localDate)
+                        }
+                        showDatePicker = false
                     }
-                    showDatePicker = false
-                }) {
-                    Text("Confirm")
+                ) {
+                    Text("OK")
                 }
             },
             dismissButton = {
@@ -411,46 +391,42 @@ fun SearchScreen(
                     Text("Cancel")
                 }
             }
-        )
+        ) {
+            DatePicker(state = datePickerState)
+        }
     }
 
-    // Custom inline Time Dialog
+    // Standard Material 3 Circular Time Picker Dialog
     if (showTimePicker) {
-        var tempHour by remember { mutableStateOf(selectedTime.hour) }
-        var tempMinute by remember { mutableStateOf(selectedTime.minute) }
+        val timePickerState = rememberTimePickerState(
+            initialHour = selectedTime.hour,
+            initialMinute = selectedTime.minute,
+            is24Hour = true
+        )
 
         AlertDialog(
             onDismissRequest = { showTimePicker = false },
-            title = { Text("Select Search Time") },
-            text = {
-                Column {
-                    Text("Time: ${String.format("%02d:%02d", tempHour, tempMinute)}")
-                    Spacer(Modifier.height(12.dp))
-                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceAround) {
-                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                            Text("Hour", fontWeight = FontWeight.Bold)
-                            Button(onClick = { tempHour = (tempHour + 1) % 24 }) { Text("+") }
-                            Button(onClick = { tempHour = if (tempHour > 0) tempHour - 1 else 23 }) { Text("-") }
-                        }
-                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                            Text("Minute", fontWeight = FontWeight.Bold)
-                            Button(onClick = { tempMinute = (tempMinute + 5) % 60 }) { Text("+5") }
-                            Button(onClick = { tempMinute = if (tempMinute >= 5) tempMinute - 5 else 55 }) { Text("-5") }
-                        }
-                    }
-                }
-            },
             confirmButton = {
-                Button(onClick = {
-                    viewModel.setCustomTime(LocalTime.of(tempHour, tempMinute))
-                    showTimePicker = false
-                }) {
-                    Text("Confirm")
+                TextButton(
+                    onClick = {
+                        viewModel.setCustomTime(LocalTime.of(timePickerState.hour, timePickerState.minute))
+                        showTimePicker = false
+                    }
+                ) {
+                    Text("OK")
                 }
             },
             dismissButton = {
                 TextButton(onClick = { showTimePicker = false }) {
                     Text("Cancel")
+                }
+            },
+            text = {
+                Box(
+                    modifier = Modifier.fillMaxWidth(),
+                    contentAlignment = Alignment.Center
+                ) {
+                    TimePicker(state = timePickerState)
                 }
             }
         )

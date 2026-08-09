@@ -43,6 +43,11 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    fun selectStation(station: Station) {
+        searchQuery.value = station.name
+        suggestions.value = emptyList()
+    }
+
     fun getClosestMatch(query: String): Station? {
         return stationRepository.getClosestMatch(query)
     }
