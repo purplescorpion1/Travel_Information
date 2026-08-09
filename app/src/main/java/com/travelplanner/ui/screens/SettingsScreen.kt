@@ -172,7 +172,7 @@ fun SettingsScreen(
                     .padding(bottom = 16.dp)
             ) {
                 Text(
-                    text = "Tip: If you are using a next-generation token (starting with 'eyJ...'), leave the Username field blank to authenticate via Bearer token.",
+                    text = "Tip: If you are using a next-generation token, leave the Username field blank to authenticate via Bearer token.",
                     color = MaterialTheme.colorScheme.onSecondaryContainer,
                     fontSize = 12.sp,
                     fontWeight = FontWeight.Medium,
