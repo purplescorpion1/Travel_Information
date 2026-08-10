@@ -1,12 +1,14 @@
 package com.travelplanner.ui.screens
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
@@ -27,7 +29,9 @@ import com.travelplanner.viewmodel.ServiceDetailViewModel
 fun ServiceDetailScreen(
     uniqueIdentity: String,
     viewModel: ServiceDetailViewModel,
-    onNavigateBack: () -> Unit
+    onNavigateBack: () -> Unit,
+    onNavigateToStationBoard: (crs: String, stationName: String, formattedDateTime: String?) -> Unit,
+    onNavigateToHome: () -> Unit
 ) {
     val isLoading by viewModel.isLoading.collectAsState()
     val error by viewModel.error.collectAsState()
@@ -46,9 +50,15 @@ fun ServiceDetailScreen(
                         Icon(imageVector = Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
                     }
                 },
+                actions = {
+                    IconButton(onClick = onNavigateToHome) {
+                        Icon(imageVector = Icons.Default.Home, contentDescription = "Home")
+                    }
+                },
                 colors = TopAppBarDefaults.topAppBarColors(
                     containerColor = MaterialTheme.colorScheme.primaryContainer,
-                    titleContentColor = MaterialTheme.colorScheme.onPrimaryContainer
+                    titleContentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                    actionIconContentColor = MaterialTheme.colorScheme.onPrimaryContainer
                 )
             )
         }
@@ -186,7 +196,10 @@ fun ServiceDetailScreen(
                             CallingPointRow(
                                 stop = stop,
                                 isFirst = index == 0,
-                                isLast = index == stops.size - 1
+                                isLast = index == stops.size - 1,
+                                onStationSelected = { crs, name ->
+                                    onNavigateToStationBoard(crs, name, null)
+                                }
                             )
                         }
                     }
@@ -207,11 +220,13 @@ fun ServiceDetailScreen(
 fun CallingPointRow(
     stop: ServiceLocation,
     isFirst: Boolean,
-    isLast: Boolean
+    isLast: Boolean,
+    onStationSelected: (crs: String, name: String) -> Unit
 ) {
     val name = stop.location?.description ?: "Unknown Stop"
     val temporal = stop.temporalData
     val isCancelled = temporal?.arrival?.isCancelled == true || temporal?.departure?.isCancelled == true
+    val crs = stop.location?.shortCodes?.firstOrNull()
 
     // Advertised time extraction
     val rawTime = temporal?.arrival?.scheduleAdvertised
@@ -285,7 +300,14 @@ fun CallingPointRow(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(vertical = 6.dp)
-                .padding(start = 8.dp),
+                .padding(start = 8.dp)
+                .let { modifier ->
+                    if (crs != null && crs.isNotEmpty()) {
+                        modifier.clickable { onStationSelected(crs, name) }
+                    } else {
+                        modifier
+                    }
+                },
             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
         ) {
             Row(

@@ -111,6 +111,9 @@ class MainActivity : ComponentActivity() {
                                 },
                                 onNavigateBack = {
                                     navController.popBackStack()
+                                },
+                                onNavigateToHome = {
+                                    navController.popBackStack("search", inclusive = false)
                                 }
                             )
                         }
@@ -127,6 +130,23 @@ class MainActivity : ComponentActivity() {
                                 viewModel = serviceDetailViewModel,
                                 onNavigateBack = {
                                     navController.popBackStack()
+                                },
+                                onNavigateToStationBoard = { stationCrs, stationName, stationDateTime ->
+                                    // If no specific stationDateTime is passed, preserve current search date/time from mainViewModel if custom search is active
+                                    val activeDateTime = stationDateTime ?: if (mainViewModel.isCustomSearchActive.value) {
+                                        mainViewModel.getFormattedDateTimeString()
+                                    } else {
+                                        null
+                                    }
+                                    val route = if (activeDateTime != null) {
+                                        "station_board/$stationCrs/$stationName?dateTime=$activeDateTime"
+                                    } else {
+                                        "station_board/$stationCrs/$stationName"
+                                    }
+                                    navController.navigate(route)
+                                },
+                                onNavigateToHome = {
+                                    navController.popBackStack("search", inclusive = false)
                                 }
                             )
                         }
@@ -136,6 +156,9 @@ class MainActivity : ComponentActivity() {
                                 viewModel = settingsViewModel,
                                 onNavigateBack = {
                                     navController.popBackStack()
+                                },
+                                onNavigateToHome = {
+                                    navController.popBackStack("search", inclusive = false)
                                 }
                             )
                         }
