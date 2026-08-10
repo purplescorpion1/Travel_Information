@@ -111,6 +111,9 @@ class MainActivity : ComponentActivity() {
                                 },
                                 onNavigateBack = {
                                     navController.popBackStack()
+                                },
+                                onNavigateToHome = {
+                                    navController.popBackStack("search", inclusive = false)
                                 }
                             )
                         }
@@ -127,6 +130,17 @@ class MainActivity : ComponentActivity() {
                                 viewModel = serviceDetailViewModel,
                                 onNavigateBack = {
                                     navController.popBackStack()
+                                },
+                                onNavigateToStationBoard = { stationCrs, stationName, stationDateTime ->
+                                    val route = if (stationDateTime != null) {
+                                        "station_board/$stationCrs/$stationName?dateTime=$stationDateTime"
+                                    } else {
+                                        "station_board/$stationCrs/$stationName"
+                                    }
+                                    navController.navigate(route)
+                                },
+                                onNavigateToHome = {
+                                    navController.popBackStack("search", inclusive = false)
                                 }
                             )
                         }
@@ -136,6 +150,9 @@ class MainActivity : ComponentActivity() {
                                 viewModel = settingsViewModel,
                                 onNavigateBack = {
                                     navController.popBackStack()
+                                },
+                                onNavigateToHome = {
+                                    navController.popBackStack("search", inclusive = false)
                                 }
                             )
                         }

@@ -8,6 +8,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
+import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material3.*
@@ -31,7 +32,8 @@ fun StationBoardScreen(
     boardViewModel: StationBoardViewModel,
     mainViewModel: MainViewModel,
     onNavigateToServiceDetail: (uniqueIdentity: String) -> Unit,
-    onNavigateBack: () -> Unit
+    onNavigateBack: () -> Unit,
+    onNavigateToHome: () -> Unit
 ) {
     val isLoading by boardViewModel.isLoading.collectAsState()
     val error by boardViewModel.error.collectAsState()
@@ -75,6 +77,10 @@ fun StationBoardScreen(
                     // Refresh action
                     IconButton(onClick = { boardViewModel.loadStationBoard(crs, formattedDateTime) }) {
                         Icon(imageVector = Icons.Default.Refresh, contentDescription = "Refresh")
+                    }
+                    // Home action
+                    IconButton(onClick = onNavigateToHome) {
+                        Icon(imageVector = Icons.Default.Home, contentDescription = "Home")
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
