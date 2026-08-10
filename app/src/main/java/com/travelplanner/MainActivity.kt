@@ -132,8 +132,14 @@ class MainActivity : ComponentActivity() {
                                     navController.popBackStack()
                                 },
                                 onNavigateToStationBoard = { stationCrs, stationName, stationDateTime ->
-                                    val route = if (stationDateTime != null) {
-                                        "station_board/$stationCrs/$stationName?dateTime=$stationDateTime"
+                                    // If no specific stationDateTime is passed, preserve current search date/time from mainViewModel if custom search is active
+                                    val activeDateTime = stationDateTime ?: if (mainViewModel.isCustomSearchActive.value) {
+                                        mainViewModel.getFormattedDateTimeString()
+                                    } else {
+                                        null
+                                    }
+                                    val route = if (activeDateTime != null) {
+                                        "station_board/$stationCrs/$stationName?dateTime=$activeDateTime"
                                     } else {
                                         "station_board/$stationCrs/$stationName"
                                     }
